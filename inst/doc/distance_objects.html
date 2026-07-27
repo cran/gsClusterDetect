@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Vignette 2: Creating Distance Objects</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Vignette 2: Creating Distance Objects</h1>
+
+
+
+<div id="overview" class="section level1">
+<h1>Overview</h1>
+<p>When using this package to identify clusters, given a set of
+date-location-count data, one of the key elements that must be provided
+is the geographical information about the units of clustering.
+Specifically, we need to provide to the <code>find_clusters()</code>
+function an object that contains information about pairwise distances
+(See <code>vignette(&quot;basic_demo&quot;)</code> for overview information on
+finding clusters).</p>
+<p>Here we describe how the package provides utilities to generate these
+objects.</p>
+</div>
+<div id="types-of-distance-objects" class="section level1">
+<h1>Types of Distance Objects:</h1>
+<p>There are two types of distance objects that can be passed to the
+<code>find_clusters()</code> function. These include square pairwise
+distance matrices and a constrained version that contains only a limited
+subset of the locations.</p>
+<div id="square-pairwise-distance-matrices" class="section level2">
+<h2>Square pairwise distance matrices</h2>
+<p>If we have a set of locations among which we would like to identify
+clusters (say all the counties in Minnesota, or all the zip codes in
+Maryland), we can create a matrix containing all the pairwise distances
+between the centroids of these locations. The package provides functions
+to do this for census tracts, zipcodes, counties, and states.</p>
+<ul>
+<li><code>county_distance_matrix()</code></li>
+<li><code>zip_distance_matrix()</code></li>
+<li><code>tract_distance_matrix()</code></li>
+</ul>
+<p>Each of these functions must be called with a state level parameter
+(<code>st</code>), to constrain to a particular state (To combine
+states, see the section on “Custom Distance Objects”). There is also a
+<code>unit</code> parameter, which takes a string: <code>&quot;miles&quot;</code>
+(default), <code>&quot;kilometers&quot;</code>, or “<code>meters&quot;</code> to
+obtains the distance estimates in alternative units.</p>
+<p>All of these functions return a two-element named list
+containing:</p>
+<ul>
+<li><code>loc_vec</code>: a vector containing the names of the
+<code>N</code> locations in the geographic target
+(e.g. “Minnesota”)</li>
+<li><code>distance_matrix</code>: an <code>N x N</code> matrix
+containing the pairwise distances between all locations</li>
+</ul>
+<p>For all of these functions, locations in the rows and columns of the
+<code>distance_matrix</code> will have the same ordering as in the
+<code>loc_vec</code> vector.</p>
+<div id="example-county-distance-matrix" class="section level3">
+<h3>Example: county distance matrix:</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>minnesota_counties <span class="ot">&lt;-</span> <span class="fu">county_distance_matrix</span>(<span class="at">st =</span> <span class="st">&quot;MN&quot;</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co"># show the length and first 10 values of the `loc_vec`</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">length</span>(minnesota_counties<span class="sc">$</span>loc_vec)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; [1] 87</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>minnesota_counties<span class="sc">$</span>loc_vec <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;27095&quot; &quot;27045&quot; &quot;27073&quot; &quot;27085&quot; &quot;27153&quot; &quot;27105&quot; &quot;27001&quot; &quot;27057&quot; &quot;27063&quot;</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; [10] &quot;27039&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co"># show the dimension and upper left section of the `distance_matrix`</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">dim</span>(minnesota_counties<span class="sc">$</span>distance_matrix)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; [1] 87 87</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>minnesota_counties<span class="sc">$</span>distance_matrix[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="co">#&gt;           27095    27045     27073     27085     27153</span></span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="co">#&gt; 27095   0.00000 172.7927 138.99740  82.58382  61.58768</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co">#&gt; 27045 172.79267   0.0000 221.40230 133.61217 214.66847</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="co">#&gt; 27073 138.99740 221.4023   0.00000  94.00058  96.16435</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt; 27085  82.58382 133.6122  94.00058   0.00000  91.24692</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt; 27153  61.58768 214.6685  96.16435  91.24692   0.00000</span></span></code></pre></div>
+</div>
+<div id="example-zip-code-distance-matrix" class="section level3">
+<h3>Example: zip code distance matrix:</h3>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>maryland_zips <span class="ot">&lt;-</span> <span class="fu">zip_distance_matrix</span>(<span class="at">st =</span> <span class="st">&quot;MD&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># show the length and first 10 values of the `loc_vec`</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="fu">length</span>(maryland_zips<span class="sc">$</span>loc_vec)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; [1] 621</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>maryland_zips<span class="sc">$</span>loc_vec <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;00152&quot; &quot;20058&quot; &quot;20207&quot; &quot;20233&quot; &quot;20389&quot; &quot;20395&quot; &quot;20409&quot; &quot;20599&quot; &quot;20601&quot;</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; [10] &quot;20602&quot;</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co"># show the dimension and upper left section of the `distance_matrix`</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="fu">dim</span>(maryland_zips<span class="sc">$</span>distance_matrix)</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; [1] 621 621</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>maryland_zips<span class="sc">$</span>distance_matrix[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;          00152      20058      20207       20233       20389</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; 00152   0.0000 121.718302 117.987122 105.9661465 106.0287922</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; 20058 121.7183   0.000000   3.896055  16.8089272  16.7956074</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; 20207 117.9871   3.896055   0.000000  12.9178321  12.9064482</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; 20233 105.9661  16.808927  12.917832   0.0000000   0.1337462</span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; 20389 106.0288  16.795607  12.906448   0.1337462   0.0000000</span></span></code></pre></div>
+</div>
+<div id="example-tract-distance-matrix" class="section level3">
+<h3>Example: tract distance matrix:</h3>
+<p>The package also provides a function to generate distance matrices
+between census tracts. However, unlike at the zip code and the county
+level, there is no built-in data set that contains the centroids of
+these tracts across the United States. Therefore, to use the
+<code>tract_distance_matrix()</code> function, the user will need to
+have the package <code>tigris</code> installed. Also, in addition to the
+<code>st</code> and <code>unit</code> parameters, the user can also
+restrict the tracts within a state by providing a vector of 3-character
+fips codes in the <code>county</code> parameter. Furthermore, to prevent
+the <code>tigris</code> package from using a local cache (using the
+cache does have the benefit of speed for repeated calls), the user can
+turn this cache off using <code>use_cache = FALSE</code></p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>cook_county_tracts <span class="ot">&lt;-</span> <span class="fu">tract_distance_matrix</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">st =</span> <span class="st">&quot;IL&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">county =</span> <span class="st">&quot;031&quot;</span> <span class="co"># the full 5-digit code for Cook County, IL is 17031</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co"># show the length and first 10 values of the `loc_vec`</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">length</span>(cook_county_tracts<span class="sc">$</span>loc_vec)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; [1] 1332</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>cook_county_tracts<span class="sc">$</span>loc_vec <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;17031030101&quot; &quot;17031030701&quot; &quot;17031070103&quot; &quot;17031807100&quot; &quot;17031807200&quot;</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt;  [6] &quot;17031807300&quot; &quot;17031807400&quot; &quot;17031807500&quot; &quot;17031807700&quot; &quot;17031807900&quot;</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co"># show the dimension and upper left section of the `distance_matrix`</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="fu">dim</span>(cook_county_tracts<span class="sc">$</span>distance_matrix)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; [1] 1332 1332</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>cook_county_tracts<span class="sc">$</span>distance_matrix[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt;             17031030101 17031030701 17031070103 17031807100 17031807200</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; 17031030101   0.0000000   0.6128501    4.496586   5.0124266   4.9426298</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; 17031030701   0.6128501   0.0000000    3.944467   5.3549625   5.2210581</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; 17031070103   4.4965858   3.9444667    0.000000   9.0726214   8.8099097</span></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="co">#&gt; 17031807100   5.0124266   5.3549625    9.072621   0.0000000   0.6311266</span></span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; 17031807200   4.9426298   5.2210581    8.809910   0.6311266   0.0000000</span></span></code></pre></div>
+<p>As described above, the default unit for these objects is “miles”.
+However, for all of these functions, one can also obtain distances in
+other units by passing “kilometers” or “meters” to the <code>unit</code>
+parameter.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>maryland_zip <span class="ot">&lt;-</span> <span class="fu">zip_distance_matrix</span>(<span class="at">st =</span> <span class="st">&quot;MD&quot;</span>, <span class="at">unit =</span> <span class="st">&quot;kilometers&quot;</span>)</span></code></pre></div>
+</div>
+</div>
+<div id="custom-distance-matrices" class="section level2">
+<h2>Custom Distance Matrices</h2>
+<p>Notice that all of the above functions require the user to indicate a
+state parameter, <code>st</code>, thus restricting the output to a
+single state. We also provide a function
+<code>custom_distance_matrix()</code> to allow users to provide any type
+of geo-spatial unit. The function has a different set of parameters than
+the other functions described above:</p>
+<ul>
+<li><code>df</code>: This is a <code>data.frame</code> with one row per
+unit, a unique label, and columns containing the latitude and longitude
+of the centroid of each unit</li>
+<li><code>unit</code>: as before, this allows the user to obtain
+distances in miles, kilometers, or meters</li>
+<li><code>label_var</code>: this is the string name of the column
+containing the name/label of the unit</li>
+<li><code>lat_var</code>: the user must provide the name of the column
+containing the latitude of the centroid</li>
+<li><code>long_var</code>: the user must provide the name of the column
+containing the longitude of the centroid</li>
+</ul>
+<p>Below, we demonstrate how this function could be used to get a
+pairwise distance matrix for a collection of contiguous states, in this
+case Maryland, Delaware, and Virginia</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Use the built-in-counties dataset to get a dataframe of</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co"># counties in the states of interests</span></span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>states <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Delaware&quot;</span>, <span class="st">&quot;Maryland&quot;</span>, <span class="st">&quot;Virginia&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>delmarva_counties <span class="ot">&lt;-</span> counties[state_name <span class="sc">%in%</span> states]</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="fu">head</span>(delmarva_counties, <span class="dv">3</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt;    state_name  state state_fips   fips longitude latitude</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt;        &lt;char&gt; &lt;char&gt;     &lt;char&gt; &lt;char&gt;     &lt;num&gt;    &lt;num&gt;</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt; 1:   Delaware     DE         10  10003 -75.64413 39.57592</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt; 2:   Delaware     DE         10  10005 -75.33702 38.67323</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; 3:   Delaware     DE         10  10001 -75.50298 39.09709</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co"># Use the custom function to get the distance matrix</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>delmarva_dm <span class="ot">&lt;-</span> <span class="fu">custom_distance_matrix</span>(</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="at">df =</span> delmarva_counties,</span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="at">label_var =</span> <span class="st">&quot;fips&quot;</span>,</span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  <span class="at">lat_var =</span> <span class="st">&quot;latitude&quot;</span>,</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="at">long_var =</span> <span class="st">&quot;longitude&quot;</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>)</span></code></pre></div>
+<p>The output structure of the <code>custom_distance_matrix()</code>
+function is the same as the other distance matrix functions.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># show the length and first 10 values of the `loc_vec`</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">length</span>(delmarva_dm<span class="sc">$</span>loc_vec)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; [1] 160</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>delmarva_dm<span class="sc">$</span>loc_vec <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;10003&quot; &quot;10005&quot; &quot;10001&quot; &quot;24047&quot; &quot;24001&quot; &quot;24510&quot; &quot;24015&quot; &quot;24005&quot; &quot;24013&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [10] &quot;24009&quot;</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co"># show the dimension and upper left section of the `distance_matrix`</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="fu">dim</span>(delmarva_dm<span class="sc">$</span>distance_matrix)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; [1] 160 160</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>delmarva_dm<span class="sc">$</span>distance_matrix[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt;           10003     10005     10001     24047    24001</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; 10003   0.00000  64.50542  33.93277  95.24787 162.8771</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; 10005  64.50542   0.00000  30.61596  31.20211 191.6783</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; 10001  33.93277  30.61596   0.00000  61.34431 174.6244</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; 24047  95.24787  31.20211  61.34431   0.00000 206.1344</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; 24001 162.87708 191.67834 174.62439 206.13442   0.0000</span></span></code></pre></div>
+</div>
+<div id="distance-lists" class="section level2">
+<h2>Distance Lists</h2>
+<p>Notice that the square matrices in all the above examples are of size
+<code>N x N</code> where <code>N</code> is the number of unique
+locations in your target geography. These matrices can become very
+large, and as they become large, they also become slower to calculate.
+Furthermore, many of the pairs are never really used in subsequent
+analyses, because the distance between them is larger than any typical
+radius constraint that a user might want to place on their
+cluster-finding technique (Again, see
+<code>vignette(&quot;basic_demo&quot;)</code> for more information on using the
+<code>find_clusters()</code> function and setting the maximum distance
+to consider when constructing clusters).</p>
+<p>For example, we typically recommend starting at 50 miles as the
+radius for county-level cluster finding, 15 miles for zip-level cluster
+finding, and 3 miles for tract-level cluster finding. Whatever the
+radius used, say <code>r</code>, in the square distance matrices above,
+none of the pairs where the distance between centroids exceeds
+<code>r</code> are needed for the calculation.</p>
+<p>Therefore, we also a provide a way to construct distance objects for
+<code>find_clusters()</code> that only includes pairs where the
+centroid-to-centroid distance is within some threshold. These objects
+can be returned using a function <code>create_distance_list()</code>
+which has the following parameters:</p>
+<ul>
+<li><code>level</code>: this is the geographic level, one of “tract”,
+“zip”, “county”, or “state”</li>
+<li><code>threshold</code>: this is the threshold distance, expressed in
+units given by the <code>unit</code> argument, to constrain paired
+locations; for each location <code>x</code>, return a vector with only
+those locations <code>y1</code>, <code>y2</code>, <code>y3</code>,
+<code>...</code> where distance between <code>x_i</code> and
+<code>y_i</code> &lt; <code>threshold</code></li>
+<li><code>st</code>: this is a two character state abbreviation, which
+is required for <code>level=&quot;tract&quot;</code>, but is otherwise optional.
+In the latter case (i.e. when <code>st</code> is not specified), the
+function will return distances of pairs within <code>threshold</code>
+for all zips or counties in the entire United States</li>
+<li><code>county</code>: like the <code>tract_distance_matrix()</code>
+function, the user can restrict the estimation of tract-to-tract
+distances to a vector of 3-character fips codes</li>
+<li><code>unit</code>: like other functions discussed above, the
+distance unit can be returned in <code>miles</code> (default),
+kilometers, or meters. The function assumes that <code>threshold</code>
+is always given in terms of <code>unit</code> (i.e. if <code>unit</code>
+is set to “kilometers”, for example, be sure to express
+<code>threshold</code> in kilometers).</li>
+</ul>
+<p>The output structure of this function is a list of vectors. The list
+is of length <code>N</code> where <code>N</code> is the number of unique
+locations in the target geography. Each element of the list is a named
+vector of distances to the location(s) (i.e. the <code>y_i</code>) that
+are within <code>threshold</code> units of the current location. An
+example will help illustrate:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>maryland_zip_list <span class="ot">&lt;-</span> <span class="fu">create_dist_list</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">level =</span> <span class="st">&quot;zip&quot;</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="co"># using a small distance for zip code clustering for demo purposes</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">threshold =</span> <span class="dv">7</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">st =</span> <span class="st">&quot;MD&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co"># this returns a list</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="fu">class</span>(maryland_zip_list)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; [1] &quot;list&quot;</span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co"># the list is of length equal to the number of unique zip codes.</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co"># Recall from above that we produced a 621 x 621 matrix; in this</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co"># case, our list is of length 621</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="fu">length</span>(maryland_zip_list)</span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; [1] 621</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co"># the names of the list are the locations</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="fu">names</span>(maryland_zip_list) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">10</span>)</span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;00152&quot; &quot;20058&quot; &quot;20207&quot; &quot;20233&quot; &quot;20389&quot; &quot;20395&quot; &quot;20409&quot; &quot;20599&quot; &quot;20601&quot;</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; [10] &quot;20602&quot;</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" tabindex="-1"></a><span class="co"># each element of the list is a named vector with distances to</span></span>
+<span id="cb7-24"><a href="#cb7-24" tabindex="-1"></a><span class="co"># those locations within threshold units</span></span>
+<span id="cb7-25"><a href="#cb7-25" tabindex="-1"></a>maryland_zip_list <span class="sc">|&gt;</span> <span class="fu">tail</span>(<span class="dv">3</span>)</span>
+<span id="cb7-26"><a href="#cb7-26" tabindex="-1"></a><span class="co">#&gt; $`21921`</span></span>
+<span id="cb7-27"><a href="#cb7-27" tabindex="-1"></a><span class="co">#&gt;    21921    21916    21922    21920    21901 </span></span>
+<span id="cb7-28"><a href="#cb7-28" tabindex="-1"></a><span class="co">#&gt; 0.000000 1.415658 2.044843 2.762370 6.917458 </span></span>
+<span id="cb7-29"><a href="#cb7-29" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-30"><a href="#cb7-30" tabindex="-1"></a><span class="co">#&gt; $`21922`</span></span>
+<span id="cb7-31"><a href="#cb7-31" tabindex="-1"></a><span class="co">#&gt;    21922    21921    21916    21920 </span></span>
+<span id="cb7-32"><a href="#cb7-32" tabindex="-1"></a><span class="co">#&gt; 0.000000 2.044843 3.443627 4.097526 </span></span>
+<span id="cb7-33"><a href="#cb7-33" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-34"><a href="#cb7-34" tabindex="-1"></a><span class="co">#&gt; $`21930`</span></span>
+<span id="cb7-35"><a href="#cb7-35" tabindex="-1"></a><span class="co">#&gt;    21930    21913    21635    21919    21912    21645 </span></span>
+<span id="cb7-36"><a href="#cb7-36" tabindex="-1"></a><span class="co">#&gt; 0.000000 2.691130 3.465579 4.221354 5.411272 5.925401</span></span></code></pre></div>
+<p>This approach is MUCH faster than the
+<code>&lt;geolevel&gt;_distance_matrix()</code> functions described
+above, when the number of locations is large, but only a few are used. A
+good example of this is obtaining the zip code level distance
+information for Texas.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">system.time</span>(texas_zip_dm <span class="ot">&lt;-</span> <span class="fu">zip_distance_matrix</span>(<span class="at">st=</span><span class="st">&quot;TX&quot;</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>user  system elapsed </span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fl">4.88</span>    <span class="fl">0.08</span>    <span class="fl">4.97</span> </span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>   </span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="fu">system.time</span>(texas_zip_dl <span class="ot">&lt;-</span> <span class="fu">create_dist_list</span>(<span class="at">level=</span><span class="st">&quot;zip&quot;</span>, <span class="at">threshold=</span><span class="dv">15</span>, <span class="at">st=</span><span class="st">&quot;TX&quot;</span>))</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>user  system elapsed </span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fl">0.76</span>    <span class="fl">0.03</span>    <span class="fl">0.80</span> </span></code></pre></div>
+</div>
+<div id="custom-distance-lists" class="section level2">
+<h2>Custom Distance Lists</h2>
+<p>As above, we provide a way to generate distance lists for custom
+location units. In this case, we use the function
+<code>create_custom_distance_list()</code>. Again, we can use the
+example of creating a distance list for the joint Maryland, Delaware,
+and Virginia region, but any user-defined data set can be used for this.
+The requirements are basically the same as the
+<code>custom_distance_matrix()</code> function, except that we
+additionally require a <code>threshold</code>.</p>
+<p>Another advantage of custom lists requiring thresholds is that if a
+user specifies non-contiguous states covering possibly large distances,
+distance lists limited by a reasonable threshold will avoid calculation
+of many long distances between faraway locations that would be omitted
+from clusters by the maximum cluster radius anyway.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># As before, we use the built-in-counties dataset to get a dataframe of counties</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>states <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Delaware&quot;</span>, <span class="st">&quot;Maryland&quot;</span>, <span class="st">&quot;Virginia&quot;</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>delmarva_counties <span class="ot">&lt;-</span> counties[state_name <span class="sc">%in%</span> states]</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="fu">head</span>(delmarva_counties, <span class="dv">3</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt;    state_name  state state_fips   fips longitude latitude</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt;        &lt;char&gt; &lt;char&gt;     &lt;char&gt; &lt;char&gt;     &lt;num&gt;    &lt;num&gt;</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 1:   Delaware     DE         10  10003 -75.64413 39.57592</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 2:   Delaware     DE         10  10005 -75.33702 38.67323</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 3:   Delaware     DE         10  10001 -75.50298 39.09709</span></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co"># Use the custom function to get the distance list</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a>delmarva_dl <span class="ot">&lt;-</span> <span class="fu">create_custom_dist_list</span>(</span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a>  <span class="at">df =</span> delmarva_counties,</span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a>  <span class="at">label_var =</span> <span class="st">&quot;fips&quot;</span>,</span>
+<span id="cb9-16"><a href="#cb9-16" tabindex="-1"></a>  <span class="at">lat_var =</span> <span class="st">&quot;latitude&quot;</span>,</span>
+<span id="cb9-17"><a href="#cb9-17" tabindex="-1"></a>  <span class="at">long_var =</span> <span class="st">&quot;longitude&quot;</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" tabindex="-1"></a>  <span class="at">threshold =</span> <span class="dv">50</span></span>
+<span id="cb9-19"><a href="#cb9-19" tabindex="-1"></a>)</span>
+<span id="cb9-20"><a href="#cb9-20" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" tabindex="-1"></a><span class="co"># this is a list</span></span>
+<span id="cb9-22"><a href="#cb9-22" tabindex="-1"></a><span class="fu">class</span>(delmarva_dl)</span>
+<span id="cb9-23"><a href="#cb9-23" tabindex="-1"></a><span class="co">#&gt; [1] &quot;list&quot;</span></span>
+<span id="cb9-24"><a href="#cb9-24" tabindex="-1"></a></span>
+<span id="cb9-25"><a href="#cb9-25" tabindex="-1"></a><span class="co"># with length equal to all the counties in the Delmarva region</span></span>
+<span id="cb9-26"><a href="#cb9-26" tabindex="-1"></a><span class="fu">length</span>(delmarva_dl)</span>
+<span id="cb9-27"><a href="#cb9-27" tabindex="-1"></a><span class="co">#&gt; [1] 160</span></span>
+<span id="cb9-28"><a href="#cb9-28" tabindex="-1"></a></span>
+<span id="cb9-29"><a href="#cb9-29" tabindex="-1"></a><span class="co"># first three elements (i.e. locations) in this list</span></span>
+<span id="cb9-30"><a href="#cb9-30" tabindex="-1"></a>delmarva_dl[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]</span>
+<span id="cb9-31"><a href="#cb9-31" tabindex="-1"></a><span class="co">#&gt; $`10003`</span></span>
+<span id="cb9-32"><a href="#cb9-32" tabindex="-1"></a><span class="co">#&gt;    10003    24015    10001    24029    24025    24035    24011 </span></span>
+<span id="cb9-33"><a href="#cb9-33" tabindex="-1"></a><span class="co">#&gt;  0.00000 15.87035 33.93277 34.58720 35.02830 43.77808 49.69264 </span></span>
+<span id="cb9-34"><a href="#cb9-34" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-35"><a href="#cb9-35" tabindex="-1"></a><span class="co">#&gt; $`10005`</span></span>
+<span id="cb9-36"><a href="#cb9-36" tabindex="-1"></a><span class="co">#&gt;    10005    24045    24011    10001    24047    24019    24041    24035 </span></span>
+<span id="cb9-37"><a href="#cb9-37" tabindex="-1"></a><span class="co">#&gt;  0.00000 26.47662 29.96149 30.61596 31.20211 41.92635 45.66223 47.46551 </span></span>
+<span id="cb9-38"><a href="#cb9-38" tabindex="-1"></a><span class="co">#&gt;    24039 </span></span>
+<span id="cb9-39"><a href="#cb9-39" tabindex="-1"></a><span class="co">#&gt; 49.93719 </span></span>
+<span id="cb9-40"><a href="#cb9-40" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb9-41"><a href="#cb9-41" tabindex="-1"></a><span class="co">#&gt; $`10001`</span></span>
+<span id="cb9-42"><a href="#cb9-42" tabindex="-1"></a><span class="co">#&gt;    10001    24011    10005    24035    10003    24029    24015    24041 </span></span>
+<span id="cb9-43"><a href="#cb9-43" tabindex="-1"></a><span class="co">#&gt;  0.00000 23.54765 30.61596 31.32545 33.93277 34.82778 39.78547 43.57806</span></span></code></pre></div>
+</div>
+<div id="other-functions" class="section level2">
+<h2>Other Functions</h2>
+<ol style="list-style-type: decimal">
+<li><p>We also provide <code>us_distance_matrix()</code> which is a
+similar to the the other
+<code>&lt;resolution&gt;_distance_matrix()</code> functions except that
+it only takes the <code>unit</code> parameter. It returns a county level
+distance matrix (and vector) for all the counties in the US. In general,
+unless all pairwise distances are truly desired, we strongly recommend
+that users desiring national-level distance information pre-determine a
+threshold and use the <code>create_dist_list()</code> function leaving
+the <code>st</code> parameter as <code>NULL</code>, as that approach
+will be substantially faster.</p></li>
+<li><p>We provide a function <code>state_distance_matrix()</code> which
+acts identically to the other
+<code>&lt;location&gt;_distance_matrix()</code> functions, except that
+it doesn’t take <code>st</code> parameter. This returns a distance
+matrix for all states in the US, and is included for completeness and
+convenience, even if its practical usage is limited.</p></li>
+</ol>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
